@@ -9,7 +9,10 @@ import { createApiRouter } from './server/routes.ts';
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
-const IS_PROD = process.env.NODE_ENV === 'production';
+const DIST_INDEX = path.resolve(process.cwd(), 'dist', 'index.html');
+const IS_PROD =
+  (process.env.NODE_ENV === 'production' || process.env.npm_lifecycle_event === 'start') &&
+  fs.existsSync(DIST_INDEX);
 
 async function startServer(): Promise<void> {
   // Initialize and seed database on startup

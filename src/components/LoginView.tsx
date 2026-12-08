@@ -24,8 +24,9 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const fetchStatus = async () => {
+  const fetchStatus = async (attempt = 0) => {
     setLoadingStatus(true);
+    setErrorMsg(null);
     try {
       const res = await api.getAuthStatus();
       setStatus(res);
@@ -33,6 +34,10 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
         setEmail(res.demoAccounts[0].email);
       }
     } catch (err) {
+      if (attempt < 1) {
+        await new Promise((r) => window.setTimeout(r, 600));
+        return fetchStatus(attempt + 1);
+      }
       setErrorMsg(err instanceof Error ? err.message : 'Unable to reach authentication server.');
     } finally {
       setLoadingStatus(false);
@@ -112,7 +117,23 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
                 <div className="h-10 w-full bg-slate-200 dark:bg-slate-800 rounded mt-6" />
                 <div className="h-10 w-full bg-slate-200 dark:bg-slate-800 rounded" />
               </div>
-            ) : status?.setupRequired ? (
+            ) : !status ? (
+              <div className="space-y-4">
+                <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                  Unable to connect to server
+                </h1>
+                <p className="text-sm text-rose-700 dark:text-rose-300">
+                  {errorMsg ?? 'Could not reach the backend API.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void fetchStatus()}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-medium text-white transition-colors"
+                >
+                  Retry Connection
+                </button>
+              </div>
+            ) : status.setupRequired ? (
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 mb-2">
                   <KeyRound className="w-4 h-4" />

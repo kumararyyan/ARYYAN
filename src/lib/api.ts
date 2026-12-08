@@ -60,9 +60,17 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (!res.ok) {
-    const errMsg =
+    const parsedError =
       parsed && typeof parsed === 'object' && 'error' in parsed && typeof (parsed as { error: unknown }).error === 'string'
         ? (parsed as { error: string }).error
+        : null;
+
+    // Ignore raw HTML bodies (e.g., if a static server responded instead of Express)
+    const isHtmlOrEmpty = !parsedError || parsedError.trim().startsWith('<');
+    const errMsg = !isHtmlOrEmpty
+      ? parsedError
+      : res.status === 404
+        ? 'API endpoint not found (404). Ensure the backend server is running and refresh the page.'
         : `Request failed with status ${res.status}`;
     throw new ApiError(errMsg, res.status, parsed);
   }
