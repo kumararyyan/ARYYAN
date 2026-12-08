@@ -1,0 +1,6 @@
+{
+  "name": "Northbridge Attendance",
+  "description": "Full-stack role-based Attendance Management system with Express REST API, interactive analytics, calendar tracking, and CSV/PDF reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
